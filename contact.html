@@ -174,10 +174,9 @@ footer{background:var(--nv2);border-top:3px solid var(--or)}
         <label for="cmsg">Message <span>*</span></label>
         <textarea id="cmsg" placeholder="Briefly describe your matter or inquiry..." required></textarea>
       </div>
-      <button type="submit" class="btn-or">Send Message</button>
-      <input type="text" id="chp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <button type="submit" class="btn-or">Continue in Email</button>
       <div id="errorMsg" role="alert" style="display:none;padding:16px 20px;background:#fdecea;border-left:4px solid #e53935;color:#b71c1c;font-size:14px;margin-top:16px"></div>
-      <div class="success" id="successMsg" role="status">✓ Message sent. We'll be in touch shortly.</div>
+      <div class="success" id="successMsg" role="status">Your message is ready in your email app. Press Send there to finish. If nothing opened, email info@nklawllp.com or call (312) 612-2255.</div>
       <p style="font-size:11.5px;color:var(--tl);margin-top:14px;line-height:1.6">Submitting this form does not create an attorney-client relationship. Do not include confidential information in your initial inquiry.</p>
     </form>
   </div>
@@ -205,53 +204,36 @@ footer{background:var(--nv2);border-top:3px solid var(--or)}
 </footer>
 
 <script>
-// Inquiries are emailed to this inbox through FormSubmit (formsubmit.co)
+// Opens the visitor's own email app with the inquiry filled in. No third-party service is involved.
 const INBOX = 'info@nklawllp.com';
-document.getElementById('contactForm').addEventListener('submit', async function(e) {
+document.getElementById('contactForm').addEventListener('submit', function(e) {
   e.preventDefault();
   const val = id => document.getElementById(id).value.trim();
-  const btn = this.querySelector('[type=submit]');
-  const err = document.getElementById('errorMsg');
-  const fail = msg => { err.textContent = msg; err.style.display = 'block'; };
-  err.style.display = 'none';
+  const err = document.getElementById('errorMsg'), done = document.getElementById('successMsg');
+  err.style.display = done.style.display = 'none';
   let ok = true;
   this.querySelectorAll('[required]').forEach(el => {
     const good = el.value.trim() && el.checkValidity();
     el.style.borderColor = good ? 'var(--rl)' : '#e53935';
     if (!good) ok = false;
   });
-  if (!ok) { fail('Please complete the highlighted fields and check your email address.'); return; }
-  btn.disabled = true;
-  btn.textContent = 'Sending…';
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/' + INBOX, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: 'Website inquiry: ' + val('fname') + ' ' + val('lname'),
-        _replyto: val('cemail'),
-        _template: 'table',
-        _honey: val('chp'),
-        Name: val('fname') + ' ' + val('lname'),
-        Email: val('cemail'),
-        Phone: val('cphone') || 'Not given',
-        Organization: val('corg') || 'Not given',
-        Office: val('coffice'),
-        'Practice area': val('csubject') || 'Not given',
-        Message: val('cmsg')
-      })
-    });
-    const data = await res.json();
-    if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || res.status);
-    document.getElementById('successMsg').style.display = 'block';
-    btn.textContent = 'Sent ✓';
-    btn.style.background = '#4caf50';
-  } catch (x) {
-    console.error('Contact form:', x);
-    btn.disabled = false;
-    btn.textContent = 'Send Message';
-    fail('Your message was not sent. Please email ' + INBOX + ' or call (312) 612-2255.');
+  if (!ok) {
+    err.textContent = 'Please complete the highlighted fields and check your email address.';
+    err.style.display = 'block';
+    return;
   }
+  const name = val('fname') + ' ' + val('lname');
+  const body = [
+    'Name: ' + name,
+    'Email: ' + val('cemail'),
+    'Phone: ' + (val('cphone') || 'Not given'),
+    'Organization: ' + (val('corg') || 'Not given'),
+    'Preferred office: ' + val('coffice'),
+    'Practice area: ' + (val('csubject') || 'Not given'),
+    '', val('cmsg')
+  ].join('\r\n');
+  window.location.href = 'mailto:' + INBOX + '?subject=' + encodeURIComponent('Website inquiry: ' + name) + '&body=' + encodeURIComponent(body);
+  done.style.display = 'block';
 });
 </script>
 </body>
