@@ -151,6 +151,7 @@ footer{background:var(--nv2);border-top:3px solid var(--or)}
       <option value="Commercial">Commercial</option>
       <option value="Civil Rights">Civil Rights</option>
       <option value="Nursing">Nursing Home</option>
+      <option value="Appellate">Appellate</option>
     </select>
     <button class="filter-reset" id="fReset">Clear filters</button>
     <span class="filter-count" id="fCount">32 attorneys</span>
@@ -225,13 +226,13 @@ const ATTORNEYS=[
    name:'Shneur Nathan',
    title:'Partner',
    city:'Long Island',
-   practice:['Municipal','Civil Rights'],
+   practice:['Municipal','Civil Rights','Appellate'],
    photo:null,
    phone:'312-612-1955',
    email:'snathan@nklawllp.com',
    linkedin:'https://www.linkedin.com/in/shneur-nathan-b6a9b932/',
    education:['Chicago-Kent College of Law, J.D., With Honors (2007)','Hebrew Theological College, With High Honors (2004)'],
-   admissions:['Illinois, 2007','New York, 2009','Federal Trial Bar, 2009','Northern District of Illinois, 2008','Central District of Illinois, 2014','Southern District of New York, 2012','Eastern District of New York, 2012','Northern District of Ohio, 2015','United States Court of Federal Claims, 2016'],
+   admissions:['Illinois, 2007','New York, 2009','Federal Trial Bar, 2009','Northern District of Illinois, 2008','Central District of Illinois, 2014','Southern District of New York, 2012','Eastern District of New York, 2012','Northern District of Ohio, 2015','United States Court of Federal Claims, 2016','Sixth Circuit Court of Appeals','Seventh Circuit Court of Appeals'],
    bio:'Shneur Nathan is a founding partner of Nathan & Kamionski LLP. Mr. Nathan is a trial lawyer with a reputation for effectively and passionately representing his clients — earned from the hundreds of federal and state court cases that he successfully brought to resolution. Mr. Nathan\'s poise and preparedness at trial gives his clients peace of mind during some of the most important times of their careers or businesses.\n\nPrior to joining Nathan & Kamionski LLP, Mr. Nathan was a partner at a private firm where he handled complex litigation including reversed convictions, police shootings, class actions, securities, employment discrimination, wage and hour, insurance coverage, and insurance defense.\n\nMr. Nathan is proud of his service on behalf of the City of Chicago\'s Department of Law as an Assistant Corporation Counsel where he spent three years trying cases involving alleged police misconduct.'},
 
   {id:'adeeyo',
@@ -290,7 +291,7 @@ const ATTORNEYS=[
    name:'Rob Crawford',
    title:'Associate',
    city:'Chicago',
-   practice:['Municipal','Civil Rights','Commercial'],
+   practice:['Municipal','Civil Rights','Commercial','Appellate'],
    photo:null,
    phone:'313-335-3794',
    email:'rcrawford@nklawllp.com',
@@ -557,7 +558,7 @@ const ATTORNEYS=[
    name:'Rebecca Vossmeyer',
    title:'Senior Associate',
    city:'St. Louis',
-   practice:['Municipal','Civil Rights','Employment'],
+   practice:['Municipal','Civil Rights','Employment','Appellate'],
    photo:null,
    phone:'314-860-4468',
    email:'rvossmeyer@nklawllp.com',
@@ -704,6 +705,13 @@ document.getElementById('fReset').addEventListener('click',()=>{
   renderGrid(ATTORNEYS);
 });
 renderGrid(ATTORNEYS);
+// Links from appellate.html: professionals.html#vossmeyer opens a bio; #appellate applies the filter
+function fromHash(){
+  const h=location.hash.slice(1);
+  if(h==='appellate'){document.getElementById('fPractice').value='Appellate';applyFilters();}
+  else if(h)openModal(h);
+}
+window.addEventListener('hashchange',fromHash);fromHash();
 </script>
 </body>
 </html>

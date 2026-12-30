@@ -166,6 +166,7 @@ footer{background:var(--nv2);border-top:3px solid var(--or)}
           <option>Pre-Litigation Investigation</option>
           <option>Nursing Home Liability</option>
           <option>Corporate Transactions</option>
+          <option>Appellate Practice</option>
           <option>General Inquiry</option>
         </select>
       </div>
@@ -174,7 +175,9 @@ footer{background:var(--nv2);border-top:3px solid var(--or)}
         <textarea id="cmsg" placeholder="Briefly describe your matter or inquiry..." required></textarea>
       </div>
       <button type="submit" class="btn-or">Send Message</button>
-      <div class="success" id="successMsg">✓ Message sent. We'll be in touch shortly.</div>
+      <input type="text" id="chp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <div id="errorMsg" role="alert" style="display:none;padding:16px 20px;background:#fdecea;border-left:4px solid #e53935;color:#b71c1c;font-size:14px;margin-top:16px"></div>
+      <div class="success" id="successMsg" role="status">✓ Message sent. We'll be in touch shortly.</div>
       <p style="font-size:11.5px;color:var(--tl);margin-top:14px;line-height:1.6">Submitting this form does not create an attorney-client relationship. Do not include confidential information in your initial inquiry.</p>
     </form>
   </div>
@@ -202,16 +205,53 @@ footer{background:var(--nv2);border-top:3px solid var(--or)}
 </footer>
 
 <script>
-document.getElementById('contactForm').addEventListener('submit', function(e) {
+// Inquiries are emailed to this inbox through FormSubmit (formsubmit.co)
+const INBOX = 'info@nklawllp.com';
+document.getElementById('contactForm').addEventListener('submit', async function(e) {
   e.preventDefault();
-  const req = this.querySelectorAll('[required]');
+  const val = id => document.getElementById(id).value.trim();
+  const btn = this.querySelector('[type=submit]');
+  const err = document.getElementById('errorMsg');
+  const fail = msg => { err.textContent = msg; err.style.display = 'block'; };
+  err.style.display = 'none';
   let ok = true;
-  req.forEach(el => { el.style.borderColor = el.value.trim() ? 'var(--rl)' : '#e53935'; if(!el.value.trim()) ok=false; });
-  if(!ok) return;
-  document.getElementById('successMsg').style.display='block';
-  this.querySelector('[type=submit]').textContent='Sent ✓';
-  this.querySelector('[type=submit]').style.background='#4caf50';
-  this.querySelector('[type=submit]').disabled=true;
+  this.querySelectorAll('[required]').forEach(el => {
+    const good = el.value.trim() && el.checkValidity();
+    el.style.borderColor = good ? 'var(--rl)' : '#e53935';
+    if (!good) ok = false;
+  });
+  if (!ok) { fail('Please complete the highlighted fields and check your email address.'); return; }
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  try {
+    const res = await fetch('https://formsubmit.co/ajax/' + INBOX, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: 'Website inquiry: ' + val('fname') + ' ' + val('lname'),
+        _replyto: val('cemail'),
+        _template: 'table',
+        _honey: val('chp'),
+        Name: val('fname') + ' ' + val('lname'),
+        Email: val('cemail'),
+        Phone: val('cphone') || 'Not given',
+        Organization: val('corg') || 'Not given',
+        Office: val('coffice'),
+        'Practice area': val('csubject') || 'Not given',
+        Message: val('cmsg')
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || res.status);
+    document.getElementById('successMsg').style.display = 'block';
+    btn.textContent = 'Sent ✓';
+    btn.style.background = '#4caf50';
+  } catch (x) {
+    console.error('Contact form:', x);
+    btn.disabled = false;
+    btn.textContent = 'Send Message';
+    fail('Your message was not sent. Please email ' + INBOX + ' or call (312) 612-2255.');
+  }
 });
 </script>
 </body>
